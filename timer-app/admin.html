@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>计时器 - 管理员端</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html, body {
+            height: 100%;
+            overflow-x: hidden;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: clamp(0.8rem, 3vw, 1.5rem) clamp(1rem, 3vw, 2rem);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            flex-shrink: 0;
+        }
+        
+        header h1 {
+            font-size: clamp(1.2rem, 4vw, 1.8rem);
+            font-weight: 600;
+        }
+        
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: clamp(0.4rem, 1.5vw, 0.6rem) clamp(0.6rem, 2vw, 1.2rem);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: clamp(0.7rem, 2vw, 0.9rem);
+            transition: all 0.3s;
+        }
+        
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.8);
+        }
+        
+        .container {
+            flex: 1;
+            padding: clamp(1rem, 3vw, 2rem);
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .stats-section {
+            background: rgba(255, 255, 255, 0.95);
+            padding: clamp(1.5rem, 5vw, 2.5rem);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            margin-bottom: clamp(1rem, 3vw, 2rem);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: clamp(0.8rem, 2vw, 1.5rem);
+            backdrop-filter: blur(10px);
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: clamp(1rem, 3vw, 2rem);
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+        }
+        
+        .stat-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .stat-value {
+            font-size: clamp(2rem, 8vw, 3rem);
+            font-weight: 700;
+            color: #1e3c72;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            color: #2a5298;
+            font-weight: 600;
+            font-size: clamp(0.85rem, 2.5vw, 1.1rem);
+        }
+        
+        .controls-section {
+            background: rgba(255, 255, 255, 0.95);
+            padding: clamp(1.5rem, 5vw, 2.5rem);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            margin-bottom: clamp(1rem, 3vw, 2rem);
+            backdrop-filter: blur(10px);
+        }
+        
+        h2 {
+            margin-bottom: clamp(1rem, 3vw, 1.5rem);
+            color: #1e3c72;
+            font-size: clamp(1.1rem, 3vw, 1.5rem);
+            font-weight: 600;
+        }
+        
+        .controls {
+            display: flex;
+            gap: clamp(0.5rem, 2vw, 1rem);
+            margin: clamp(1rem, 2vw, 1.5rem) 0;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        .controls select, .controls input {
+            padding: clamp(0.5rem, 1.5vw, 0.8rem) clamp(0.6rem, 1.5vw, 1rem);
+            border: 2px solid #2a5298;
+            border-radius: 10px;
+            font-size: clamp(0.85rem, 2vw, 1rem);
+            transition: all 0.3s;
+            background: #f8f9fa;
+        }
+        
+        .controls select:focus, .controls input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn {
+            padding: clamp(0.5rem, 1.5vw, 0.8rem) clamp(1rem, 3vw, 2rem);
+            margin: clamp(0.3rem, 1vw, 0.5rem);
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: clamp(0.85rem, 2vw, 1rem);
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .filter-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .filter-btn:hover {
+            background: linear-gradient(135deg, #5a6fd6 0%, #6a4190 100%);
+        }
+        
+        .reset-btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+        
+        .reset-btn:hover {
+            background: linear-gradient(135deg, #e085e9 0%, #e44c5f 100%);
+        }
+        
+        .records-section {
+            background: rgba(255, 255, 255, 0.95);
+            padding: clamp(1.5rem, 5vw, 2.5rem);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            overflow-x: auto;
+        }
+        
+        .records-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: clamp(1rem, 2vw, 1.5rem) 0;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            min-width: 500px;
+        }
+        
+        .records-table th, .records-table td {
+            border: 1px solid #e9ecef;
+            padding: clamp(0.5rem, 1.5vw, 1rem);
+            text-align: left;
+        }
+        
+        .records-table th {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            font-weight: 600;
+            font-size: clamp(0.85rem, 2vw, 1rem);
+        }
+        
+        .records-table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+        
+        .records-table tr:hover {
+            background: #e9ecef;
+        }
+        
+        .no-records {
+            text-align: center;
+            padding: clamp(2rem, 5vw, 3rem);
+            color: #2a5298;
+            font-size: clamp(1rem, 2.5vw, 1.2rem);
+            font-weight: 600;
+        }
+        
+        .home-btn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: clamp(0.6rem, 2vw, 1rem) clamp(1.5rem, 5vw, 3rem);
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: clamp(0.9rem, 2.5vw, 1rem);
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            border: none;
+            display: block;
+            margin: clamp(1rem, 3vw, 2rem) auto 0;
+        }
+        
+        .home-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(135deg, #3e9be4 0%, #00d9e4 100%);
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: #667eea;
+            font-size: 1.1rem;
+        }
+        
+        @media (max-width: 768px) {
+            .stats-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>⏰ 计时器应用 - 管理员端</h1>
+        <button class="logout-btn" onclick="logout()">退出登录</button>
+    </header>
+
+    <div class="container">
+        <div class="stats-section">
+            <div class="stat-item">
+                <div class="stat-value" id="totalUsers">-</div>
+                <div class="stat-label">总用户数</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="totalRecords">-</div>
+                <div class="stat-label">总计时次数</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="totalDuration">-</div>
+                <div class="stat-label">总计时长(小时)</div>
+            </div>
+        </div>
+
+        <div class="controls-section">
+            <h2>记录管理</h2>
+            <div class="controls">
+                <select id="userFilter">
+                    <option value="">所有用户</option>
+                </select>
+                <input type="date" id="dateFilter">
+                <button class="btn filter-btn" onclick="filterRecords()">筛选</button>
+                <button class="btn reset-btn" onclick="resetFilters()">重置</button>
+            </div>
+        </div>
+
+        <div class="records-section">
+            <h2>所有用户计时记录</h2>
+            <div id="loadingIndicator" class="loading">加载中...</div>
+            <table class="records-table" id="recordsTable" style="display: none;">
+                <thead>
+                    <tr>
+                        <th>用户名</th>
+                        <th>日期</th>
+                        <th>开始时间</th>
+                        <th>持续时长</th>
+                    </tr>
+                </thead>
+                <tbody id="recordsBody"></tbody>
+            </table>
+        </div>
+        
+        <button class="home-btn" onclick="goToHome()">返回首页</button>
+    </div>
+
+    <script>
+        let allRecords = [];
+        let allUsers = [];
+        
+        window.onload = function() {
+            const token = localStorage.getItem('token');
+            const currentUser = localStorage.getItem('currentUser');
+            
+            if (!token || !currentUser || currentUser !== 'guanliyuan') {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            loadRecords();
+            loadStats();
+        };
+        
+        function getRecords() {
+            const records = localStorage.getItem('records');
+            return records ? JSON.parse(records) : [];
+        }
+        
+        function getUsers() {
+            const users = localStorage.getItem('users');
+            if (users) {
+                return JSON.parse(users);
+            }
+            return {
+                'sunjing': '100aaa',
+                'daichunsheng': '101aab',
+                'daiwie': '102aac',
+                'daiximing': '103aad',
+                'guanliyuan': 'D@vid322'
+            };
+        }
+        
+        function loadRecords() {
+            const loadingIndicator = document.getElementById('loadingIndicator');
+            const recordsTable = document.getElementById('recordsTable');
+            const recordsBody = document.getElementById('recordsBody');
+            const userFilter = document.getElementById('userFilter');
+            
+            try {
+                allRecords = getRecords();
+                allUsers = Object.keys(getUsers());
+                
+                userFilter.innerHTML = '<option value="">所有用户</option>';
+                allUsers.forEach(user => {
+                    userFilter.innerHTML += `<option value="${user}">${user}</option>`;
+                });
+                
+                loadingIndicator.style.display = 'none';
+                recordsTable.style.display = 'table';
+                
+                renderRecords(allRecords);
+            } catch (error) {
+                console.error('加载记录失败:', error);
+                loadingIndicator.textContent = '加载失败，请刷新重试';
+            }
+        }
+        
+        function loadStats() {
+            try {
+                const records = getRecords();
+                const users = getUsers();
+                
+                const totalUsers = Object.keys(users).length;
+                const totalRecords = records.length;
+                const totalDuration = records.reduce((sum, r) => sum + r.duration, 0);
+                
+                document.getElementById('totalUsers').textContent = totalUsers || 0;
+                document.getElementById('totalRecords').textContent = totalRecords || 0;
+                document.getElementById('totalDuration').textContent = ((totalDuration || 0) / 3600).toFixed(1);
+            } catch (error) {
+                console.error('加载统计失败:', error);
+                document.getElementById('totalUsers').textContent = '0';
+                document.getElementById('totalRecords').textContent = '0';
+                document.getElementById('totalDuration').textContent = '0';
+            }
+        }
+        
+        function renderRecords(records) {
+            const recordsBody = document.getElementById('recordsBody');
+            recordsBody.innerHTML = '';
+            
+            if (records.length === 0) {
+                recordsBody.innerHTML = '<tr><td colspan="4" class="no-records">暂无计时记录</td></tr>';
+                return;
+            }
+            
+            records.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            
+            records.forEach(record => {
+                const tr = document.createElement('tr');
+                
+                const date = record.date;
+                const startTime = new Date(record.startTime);
+                const startHours = startTime.getHours().toString().padStart(2, '0');
+                const startMinutes = startTime.getMinutes().toString().padStart(2, '0');
+                const startSeconds = startTime.getSeconds().toString().padStart(2, '0');
+                
+                const hours = Math.floor(record.duration / 3600);
+                const minutes = Math.floor((record.duration % 3600) / 60);
+                const seconds = record.duration % 60;
+                const durationStr = `${hours}小时${minutes}分钟${seconds}秒`;
+                
+                tr.innerHTML = `
+                    <td>${record.username}</td>
+                    <td>${date}</td>
+                    <td>${startHours}:${startMinutes}:${startSeconds}</td>
+                    <td>${durationStr}</td>
+                `;
+                recordsBody.appendChild(tr);
+            });
+        }
+        
+        function filterRecords() {
+            const userFilter = document.getElementById('userFilter').value;
+            const dateFilter = document.getElementById('dateFilter').value;
+            
+            let filteredRecords = allRecords;
+            
+            if (userFilter) {
+                filteredRecords = filteredRecords.filter(record => record.username === userFilter);
+            }
+            
+            if (dateFilter) {
+                filteredRecords = filteredRecords.filter(record => record.date === dateFilter);
+            }
+            
+            renderRecords(filteredRecords);
+        }
+        
+        function resetFilters() {
+            document.getElementById('userFilter').value = '';
+            document.getElementById('dateFilter').value = '';
+            renderRecords(allRecords);
+        }
+        
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('currentUser');
+            window.location.href = 'login.html';
+        }
+        
+        function goToHome() {
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>
